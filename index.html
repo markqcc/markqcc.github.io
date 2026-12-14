@@ -15,7 +15,7 @@
           fontFamily: { sans: ['Sarabun', 'TH Sarabun New', 'sans-serif'] },
           colors: {
             ink: '#0E2A2F', ink2: '#17404A', gold: '#D4A12A',
-            paper: '#F4F6F5', line: '#CFD9D9', mute: '#5B6E72'
+            paper: '#F4F6F5', line: '#CFD9D9', mute: '#5B6E72', body: '#14262A'
           }
         }
       }
@@ -28,210 +28,136 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- แถบหัวพอร์ทัลด้านบน + ปุ่มพับ/ขยายรายชื่อหน้า -->
-  <header class="sticky top-0 z-30 bg-ink text-[#EAF1F0] border-b border-white/10 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-[8px_8px_8px_18px] bg-gold text-ink font-bold text-lg grid place-items-center flex-none">ม</div>
-        <div class="min-w-0">
-          <p class="font-bold text-[15px] sm:text-base leading-tight truncate">พอร์ทัลระบบงาน</p>
-          <p class="text-[11.5px] text-[#9DB5B5] truncate">มีโชครุ่งเรืองกิจ</p>
+  <!-- ส่วนหัวแนะนำระบบ -->
+  <header class="bg-ink text-[#EAF1F0] border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-5 py-8 sm:py-10">
+      <div class="flex items-center gap-3.5 mb-5">
+        <div class="w-11 h-11 rounded-[10px_10px_10px_22px] bg-gold text-ink font-bold text-2xl grid place-items-center flex-none">ม</div>
+        <div>
+          <p class="font-bold text-lg sm:text-xl leading-tight">บริษัท มีโชครุ่งเรืองกิจ จำกัด</p>
+          <p class="text-xs sm:text-sm text-[#9DB5B5]">ศูนย์รวมทางเข้าสู่ระบบงานและหน้าต่างที่เกี่ยวข้อง</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-none">
-        <button id="togglePortalBtn" type="button"
-          class="h-9 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors">
-          <svg id="toggleIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
-          </svg>
-          <span id="toggleLabel">หดเมนู</span>
-        </button>
+      <h1 class="text-2xl sm:text-4xl font-bold leading-tight mb-2.5">พอร์ทัลระบบบันทึกผลการตรวจสอบและงานประกอบ</h1>
+      <p class="text-sm sm:text-base text-[#C4D5D5] max-w-2xl">
+        หน้าแนะนำและรวมลิงก์เข้าใช้งานระบบย่อย เลือกปุ่มที่ต้องการเพื่อเปิดระบบในแท็บใหม่ได้ทันที
+      </p>
 
-        <a id="openDirectLink" href="https://markqcc.github.io/mck-qc-app-uat/" target="_blank" rel="noopener"
-          class="hidden sm:inline-flex h-9 px-3 rounded-lg bg-gold hover:bg-[#e0ad34] text-ink text-[13px] font-bold items-center gap-1 transition-colors">
-          <span>เปิดเต็มหน้าต่าง</span>
-        </a>
+      <div id="paramNotice" class="hidden mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-[#F7D774] text-xs sm:text-sm font-medium">
+        <span>พบพารามิเตอร์แนบมากับลิงก์ (จะส่งต่อให้ระบบปลายทางอัตโนมัติ)</span>
       </div>
-    </div>
-
-    <!-- แถบทางลัดแนวนอน (แสดงเมื่อกดหดเมนูหลัก เพื่อให้สลับหน้าได้ไวบนมือถือ/จอเล็ก) -->
-    <div id="compactBar" class="hidden bg-ink2 border-t border-white/10 px-4 py-2 overflow-x-auto">
-      <div id="compactNavList" class="max-w-6xl mx-auto flex items-center gap-2 w-max"></div>
     </div>
   </header>
 
-  <!-- ส่วนการ์ดเลือกหน้า (พับ/หดได้ด้วยปุ่ม "หดเมนู") -->
-  <section id="portalGridSection" class="bg-white border-b border-line transition-all duration-200">
-    <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <h1 class="text-[16px] sm:text-lg font-bold text-ink">เลือกหน้าหรือระบบที่ต้องการใช้งาน</h1>
-        <span id="jobBadge" class="hidden text-[12px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFF4D9] text-[#9A6700] border border-[#F3D999]"></span>
-      </div>
-      <div id="portalCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  <!-- ส่วนรายการปุ่มเปิดไป URL อื่น (เปิดแท็บใหม่) -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-5 py-7 sm:py-9">
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <h2 class="text-lg sm:text-xl font-bold text-ink">เลือกทางเข้าใช้งาน (เปิดแท็บใหม่)</h2>
+      <span class="text-xs sm:text-sm text-mute">กดปุ่มเพื่อเปิดในอีกแท็บหนึ่ง</span>
     </div>
-  </section>
 
-  <!-- พื้นที่แสดงหน้าที่เลือก (ฝังแบบ iframe หรือเปิดลิงก์) -->
-  <main class="flex-1 flex flex-col min-h-[70dvh]">
-    <div id="viewerHeader" class="hidden bg-paper border-b border-line px-4 py-2 flex items-center justify-between gap-2 text-[12.5px]">
-      <span class="text-mute truncate">กำลังเปิด: <strong id="currentPortalTitle" class="text-ink"></strong></span>
-      <button id="expandGridBtn" type="button" class="text-ink2 font-bold hover:underline flex-none">แสดงการ์ดทั้งหมด</button>
-    </div>
-    <iframe id="portalFrame" src="about:blank" class="w-full flex-1 border-0 bg-white min-h-[72dvh]"
-      allow="camera; microphone; fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe>
+    <div id="linkGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+    <!-- คำแนะนำสั้นๆ สำหรับผู้ใช้งาน -->
+    <section class="mt-8 bg-white rounded-xl border border-line p-4 sm:p-5 text-sm text-mute space-y-1.5">
+      <p class="font-bold text-ink">คำแนะนำการใช้งาน</p>
+      <p>• เมื่อกดปุ่ม ระบบจะเปิดหน้าปลายทางใน <strong class="text-ink2">แท็บใหม่</strong> เพื่อให้กลับมาที่หน้าพอร์ทัลนี้ได้สะดวก</p>
+      <p>• หากเบราว์เซอร์บล็อกการเปิดแท็บใหม่ ให้กดอนุญาตป๊อปอัป หรือกดค้างที่ปุ่มเพื่อเลือก <strong class="text-ink2">เปิดในแท็บใหม่</strong></p>
+    </section>
   </main>
+
+  <footer class="border-t border-line bg-white py-4 px-5 text-center text-xs sm:text-sm text-mute">
+    © <span id="yr"></span> บริษัท มีโชครุ่งเรืองกิจ จำกัด
+  </footer>
 
   <script>
     (function () {
-      // แก้ไขรายการหน้า/แอปตรงนี้ได้ตามต้องการ
-      var PORTAL_LINKS = [
+      // แก้ไขรายชื่อปุ่มและ URL ปลายทางได้ตรงนี้
+      var PORTAL_ITEMS = [
         {
           id: 'qc-uat',
-          title: 'QC System (UAT)',
-          desc: 'ระบบบันทึกผลตรวจ QC และงานประกอบ (ทดสอบ)',
-          badge: 'UAT',
+          tag: 'UAT',
+          title: 'QC System (ระบบทดสอบ UAT)',
+          desc: 'เข้าใช้งานระบบบันทึกผลตรวจ QC และงานประกอบ เวอร์ชันทดสอบ',
           url: 'https://markqcc.github.io/mck-qc-app-uat/',
-          embed: true
+          btnText: 'เปิดระบบ UAT (แท็บใหม่)',
+          primary: true
         },
         {
           id: 'qc-prod',
-          title: 'QC System (ใช้งานจริง)',
-          desc: 'ระบบบันทึกผลตรวจ QC และงานประกอบหลัก',
-          badge: 'PROD',
+          tag: 'PROD',
+          title: 'QC System (ระบบใช้งานจริง)',
+          desc: 'เข้าใช้งานระบบบันทึกผลตรวจ QC และงานประกอบ เวอร์ชันหลัก',
           url: 'https://markqcc.github.io/mck-qc-app/',
-          embed: true
+          btnText: 'เปิดระบบหลัก (แท็บใหม่)',
+          primary: false
         }
-        // ตัวอย่างถ้ามีหน้าอื่นเพิ่ม:
+        // เพิ่มปุ่มลิงก์อื่นตามต้องการ เช่น:
         // ,{
-        //   id: 'other',
-        //   title: 'รายงาน / หน้าอื่นๆ',
-        //   desc: 'คำอธิบายสั้นๆ ของหน้านั้น',
-        //   badge: 'LINK',
-        //   url: 'https://markqcc.github.io/ชื่อ-repo-อื่น/',
-        //   embed: true
+        //   id: 'google-sheet',
+        //   tag: 'SHEET',
+        //   title: 'ชีต / รายงานที่เกี่ยวข้อง',
+        //   desc: 'เปิดลิงก์ภายนอกหรือเครื่องมือเสริมที่ใช้งานร่วมกัน',
+        //   url: 'https://example.com/',
+        //   btnText: 'เปิดลิงก์ (แท็บใหม่)',
+        //   primary: false
         // }
       ];
 
+      document.getElementById('yr').textContent = new Date().getFullYear();
+
       var incomingParams = new URLSearchParams(window.location.search);
-      var jobId = incomingParams.get('jobId') || '';
-
-      var gridSection = document.getElementById('portalGridSection');
-      var compactBar = document.getElementById('compactBar');
-      var compactNavList = document.getElementById('compactNavList');
-      var cardsEl = document.getElementById('portalCards');
-      var frameEl = document.getElementById('portalFrame');
-      var viewerHeader = document.getElementById('viewerHeader');
-      var currentTitleEl = document.getElementById('currentPortalTitle');
-      var openDirectLink = document.getElementById('openDirectLink');
-      var toggleBtn = document.getElementById('togglePortalBtn');
-      var toggleLabel = document.getElementById('toggleLabel');
-      var toggleIcon = document.getElementById('toggleIcon');
-      var expandGridBtn = document.getElementById('expandGridBtn');
-      var jobBadge = document.getElementById('jobBadge');
-
-      var isCollapsed = false;
-      var activeId = null;
-
-      if (jobId) {
-        jobBadge.textContent = 'Job ID: ' + jobId;
-        jobBadge.classList.remove('hidden');
+      if (Array.from(incomingParams.keys()).length > 0) {
+        document.getElementById('paramNotice').classList.remove('hidden');
       }
 
-      function buildUrl(baseUrl) {
-        var u = new URL(baseUrl);
-        incomingParams.forEach(function (v, k) {
-          u.searchParams.set(k, v);
+      function buildTargetUrl(rawUrl) {
+        var u = new URL(rawUrl);
+        incomingParams.forEach(function (val, key) {
+          u.searchParams.set(key, val);
         });
         return u.toString();
       }
 
-      function setCollapsed(collapse) {
-        isCollapsed = collapse;
-        gridSection.classList.toggle('hidden', isCollapsed);
-        compactBar.classList.toggle('hidden', !isCollapsed);
-        toggleLabel.textContent = isCollapsed ? 'ขยายการ์ด' : 'หดเมนู';
-        toggleIcon.style.transform = isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
-      }
+      var grid = document.getElementById('linkGrid');
+      grid.innerHTML = PORTAL_ITEMS.map(function (item) {
+        var finalUrl = buildTargetUrl(item.url);
+        var btnStyle = item.primary
+          ? 'bg-ink hover:bg-ink2 text-white'
+          : 'bg-white hover:bg-paper text-ink border border-line';
 
-     function selectPortal(item, autoCollapse) {
-        activeId = item.id;
-        var targetUrl = buildUrl(item.url);
-        openDirectLink.href = targetUrl;
-
-        // เปิดหน้า/แท็บใหม่แยกอิสระทันทีเมื่อกดปุ่ม
-        window.open(targetUrl, '_blank', 'noopener,noreferrer');
-
-        renderCards();
-        renderCompactNav();
-
-        if (autoCollapse) {
-          setCollapsed(true);
-        }
-      }
-
-      function renderCards() {
-        cardsEl.innerHTML = PORTAL_LINKS.map(function (item) {
-          var selected = item.id === activeId;
-          return `
-            <button type="button" data-select="${item.id}"
-              class="text-left p-4 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
-                selected
-                  ? 'border-ink2 bg-[#F4F8FA] ring-2 ring-gold/40'
-                  : 'border-line bg-white hover:border-ink2 hover:shadow-xs'
-              }">
-              <div class="flex items-start justify-between gap-2">
-                <span class="font-bold text-ink text-[15.5px]">${item.title}</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-paper text-ink2 border border-line flex-none">${item.badge}</span>
+        return `
+          <div class="bg-white rounded-xl border border-line p-5 shadow-xs flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="text-lg font-bold text-ink">${item.title}</h3>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-paper text-ink2 border border-line flex-none">${item.tag}</span>
               </div>
-              <p class="text-[13px] text-mute leading-snug">${item.desc}</p>
-            </button>
-          `;
-        }).join('');
-      }
+              <p class="text-sm text-mute leading-relaxed">${item.desc}</p>
+            </div>
 
-      function renderCompactNav() {
-        compactNavList.innerHTML = PORTAL_LINKS.map(function (item) {
-          var selected = item.id === activeId;
-          return `
-            <button type="button" data-select="${item.id}"
-              class="h-8 px-3 rounded-full text-[12.5px] font-semibold whitespace-nowrap transition-colors ${
-                selected
-                  ? 'bg-gold text-ink font-bold'
-                  : 'bg-white/10 text-white hover:bg-white/20'
-              }">
-              ${item.title}
-            </button>
-          `;
-        }).join('');
-      }
+            <a href="${finalUrl}" target="_blank" rel="noopener noreferrer" data-open-new-tab="${finalUrl}"
+              class="w-full h-11 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-colors ${btnStyle}">
+              <span>${item.btnText}</span>
+              <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+            </a>
+          </div>
+        `;
+      }).join('');
 
-      document.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-select]');
-        if (!btn) return;
-        var id = btn.getAttribute('data-select');
-        var found = PORTAL_LINKS.find(function (x) { return x.id === id; });
-        if (found) {
-          // เลือกหน้าแล้วหดการ์ดลงอัตโนมัติเพื่อให้มีพื้นที่ทำงานเต็มจอ
-          selectPortal(found, true);
+      grid.addEventListener('click', function (e) {
+        var link = e.target.closest('[data-open-new-tab]');
+        if (!link) return;
+        // ปกติ <a target="_blank"> จะเปิดแท็บใหม่ให้อยู่แล้ว แต่เสริม window.open เผื่อบางเบราว์เซอร์/บริบท
+        var href = link.getAttribute('data-open-new-tab');
+        if (href) {
+          e.preventDefault();
+          window.open(href, '_blank', 'noopener,noreferrer');
         }
       });
-
-      toggleBtn.addEventListener('click', function () {
-        setCollapsed(!isCollapsed);
-      });
-
-      expandGridBtn.addEventListener('click', function () {
-        setCollapsed(false);
-      });
-
-      renderCards();
-      renderCompactNav();
-
-      // เปิดหน้าแรกอัตโนมัติ (ถ้ามี ?jobId= ให้หดการ์ดลงทันทีเพื่อให้เข้าหน้างานได้ไว)
-      if (PORTAL_LINKS.length > 0) {
-        selectPortal(PORTAL_LINKS[0], !!jobId);
-      }
     })();
   </script>
 </body>
