@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>พอร์ทัลระบบงาน | บริษัท มีโชครุ่งเรืองกิจ จำกัด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Sarabun', 'TH Sarabun New', 'sans-serif'] },
+          colors: {
+            ink: '#0E2A2F', ink2: '#17404A', gold: '#D4A12A',
+            paper: '#F4F6F5', line: '#CFD9D9', mute: '#5B6E72'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #F4F6F5; color: #14262A; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- แถบหัวพอร์ทัลด้านบน + ปุ่มพับ/ขยายรายชื่อหน้า -->
+  <header class="sticky top-0 z-30 bg-ink text-[#EAF1F0] border-b border-white/10 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-[8px_8px_8px_18px] bg-gold text-ink font-bold text-lg grid place-items-center flex-none">ม</div>
+        <div class="min-w-0">
+          <p class="font-bold text-[15px] sm:text-base leading-tight truncate">พอร์ทัลระบบงาน</p>
+          <p class="text-[11.5px] text-[#9DB5B5] truncate">มีโชครุ่งเรืองกิจ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-none">
+        <button id="togglePortalBtn" type="button"
+          class="h-9 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors">
+          <svg id="toggleIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+          </svg>
+          <span id="toggleLabel">หดเมนู</span>
+        </button>
+
+        <a id="openDirectLink" href="https://markqcc.github.io/mck-qc-app-uat/" target="_blank" rel="noopener"
+          class="hidden sm:inline-flex h-9 px-3 rounded-lg bg-gold hover:bg-[#e0ad34] text-ink text-[13px] font-bold items-center gap-1 transition-colors">
+          <span>เปิดเต็มหน้าต่าง</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- แถบทางลัดแนวนอน (แสดงเมื่อกดหดเมนูหลัก เพื่อให้สลับหน้าได้ไวบนมือถือ/จอเล็ก) -->
+    <div id="compactBar" class="hidden bg-ink2 border-t border-white/10 px-4 py-2 overflow-x-auto">
+      <div id="compactNavList" class="max-w-6xl mx-auto flex items-center gap-2 w-max"></div>
+    </div>
+  </header>
+
+  <!-- ส่วนการ์ดเลือกหน้า (พับ/หดได้ด้วยปุ่ม "หดเมนู") -->
+  <section id="portalGridSection" class="bg-white border-b border-line transition-all duration-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h1 class="text-[16px] sm:text-lg font-bold text-ink">เลือกหน้าหรือระบบที่ต้องการใช้งาน</h1>
+        <span id="jobBadge" class="hidden text-[12px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFF4D9] text-[#9A6700] border border-[#F3D999]"></span>
+      </div>
+      <div id="portalCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+  </section>
+
+  <!-- พื้นที่แสดงหน้าที่เลือก (ฝังแบบ iframe หรือเปิดลิงก์) -->
+  <main class="flex-1 flex flex-col min-h-[70dvh]">
+    <div id="viewerHeader" class="hidden bg-paper border-b border-line px-4 py-2 flex items-center justify-between gap-2 text-[12.5px]">
+      <span class="text-mute truncate">กำลังเปิด: <strong id="currentPortalTitle" class="text-ink"></strong></span>
+      <button id="expandGridBtn" type="button" class="text-ink2 font-bold hover:underline flex-none">แสดงการ์ดทั้งหมด</button>
+    </div>
+    <iframe id="portalFrame" src="about:blank" class="w-full flex-1 border-0 bg-white min-h-[72dvh]"
+      allow="camera; microphone; fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe>
+  </main>
+
+  <script>
+    (function () {
+      // แก้ไขรายการหน้า/แอปตรงนี้ได้ตามต้องการ
+      var PORTAL_LINKS = [
+        {
+          id: 'qc-uat',
+          title: 'QC System (UAT)',
+          desc: 'ระบบบันทึกผลตรวจ QC และงานประกอบ (ทดสอบ)',
+          badge: 'UAT',
+          url: 'https://markqcc.github.io/mck-qc-app-uat/',
+          embed: true
+        },
+        {
+          id: 'qc-prod',
+          title: 'QC System (ใช้งานจริง)',
+          desc: 'ระบบบันทึกผลตรวจ QC และงานประกอบหลัก',
+          badge: 'PROD',
+          url: 'https://markqcc.github.io/mck-qc-app/',
+          embed: true
+        }
+        // ตัวอย่างถ้ามีหน้าอื่นเพิ่ม:
+        // ,{
+        //   id: 'other',
+        //   title: 'รายงาน / หน้าอื่นๆ',
+        //   desc: 'คำอธิบายสั้นๆ ของหน้านั้น',
+        //   badge: 'LINK',
+        //   url: 'https://markqcc.github.io/ชื่อ-repo-อื่น/',
+        //   embed: true
+        // }
+      ];
+
+      var incomingParams = new URLSearchParams(window.location.search);
+      var jobId = incomingParams.get('jobId') || '';
+
+      var gridSection = document.getElementById('portalGridSection');
+      var compactBar = document.getElementById('compactBar');
+      var compactNavList = document.getElementById('compactNavList');
+      var cardsEl = document.getElementById('portalCards');
+      var frameEl = document.getElementById('portalFrame');
+      var viewerHeader = document.getElementById('viewerHeader');
+      var currentTitleEl = document.getElementById('currentPortalTitle');
+      var openDirectLink = document.getElementById('openDirectLink');
+      var toggleBtn = document.getElementById('togglePortalBtn');
+      var toggleLabel = document.getElementById('toggleLabel');
+      var toggleIcon = document.getElementById('toggleIcon');
+      var expandGridBtn = document.getElementById('expandGridBtn');
+      var jobBadge = document.getElementById('jobBadge');
+
+      var isCollapsed = false;
+      var activeId = null;
+
+      if (jobId) {
+        jobBadge.textContent = 'Job ID: ' + jobId;
+        jobBadge.classList.remove('hidden');
+      }
+
+      function buildUrl(baseUrl) {
+        var u = new URL(baseUrl);
+        incomingParams.forEach(function (v, k) {
+          u.searchParams.set(k, v);
+        });
+        return u.toString();
+      }
+
+      function setCollapsed(collapse) {
+        isCollapsed = collapse;
+        gridSection.classList.toggle('hidden', isCollapsed);
+        compactBar.classList.toggle('hidden', !isCollapsed);
+        toggleLabel.textContent = isCollapsed ? 'ขยายการ์ด' : 'หดเมนู';
+        toggleIcon.style.transform = isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      function selectPortal(item, autoCollapse) {
+        activeId = item.id;
+        var targetUrl = buildUrl(item.url);
+        openDirectLink.href = targetUrl;
+
+        if (item.embed) {
+          frameEl.src = targetUrl;
+          viewerHeader.classList.remove('hidden');
+          currentTitleEl.textContent = item.title;
+        } else {
+          window.open(targetUrl, '_blank', 'noopener');
+        }
+
+        renderCards();
+        renderCompactNav();
+
+        if (autoCollapse) {
+          setCollapsed(true);
+        }
+      }
+
+      function renderCards() {
+        cardsEl.innerHTML = PORTAL_LINKS.map(function (item) {
+          var selected = item.id === activeId;
+          return `
+            <button type="button" data-select="${item.id}"
+              class="text-left p-4 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
+                selected
+                  ? 'border-ink2 bg-[#F4F8FA] ring-2 ring-gold/40'
+                  : 'border-line bg-white hover:border-ink2 hover:shadow-xs'
+              }">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-bold text-ink text-[15.5px]">${item.title}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-paper text-ink2 border border-line flex-none">${item.badge}</span>
+              </div>
+              <p class="text-[13px] text-mute leading-snug">${item.desc}</p>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderCompactNav() {
+        compactNavList.innerHTML = PORTAL_LINKS.map(function (item) {
+          var selected = item.id === activeId;
+          return `
+            <button type="button" data-select="${item.id}"
+              class="h-8 px-3 rounded-full text-[12.5px] font-semibold whitespace-nowrap transition-colors ${
+                selected
+                  ? 'bg-gold text-ink font-bold'
+                  : 'bg-white/10 text-white hover:bg-white/20'
+              }">
+              ${item.title}
+            </button>
+          `;
+        }).join('');
+      }
+
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-select]');
+        if (!btn) return;
+        var id = btn.getAttribute('data-select');
+        var found = PORTAL_LINKS.find(function (x) { return x.id === id; });
+        if (found) {
+          // เลือกหน้าแล้วหดการ์ดลงอัตโนมัติเพื่อให้มีพื้นที่ทำงานเต็มจอ
+          selectPortal(found, true);
+        }
+      });
+
+      toggleBtn.addEventListener('click', function () {
+        setCollapsed(!isCollapsed);
+      });
+
+      expandGridBtn.addEventListener('click', function () {
+        setCollapsed(false);
+      });
+
+      renderCards();
+      renderCompactNav();
+
+      // เปิดหน้าแรกอัตโนมัติ (ถ้ามี ?jobId= ให้หดการ์ดลงทันทีเพื่อให้เข้าหน้างานได้ไว)
+      if (PORTAL_LINKS.length > 0) {
+        selectPortal(PORTAL_LINKS[0], !!jobId);
+      }
+    })();
+  </script>
+</body>
+</html>
