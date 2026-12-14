@@ -154,18 +154,13 @@
         toggleIcon.style.transform = isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
       }
 
-      function selectPortal(item, autoCollapse) {
+     function selectPortal(item, autoCollapse) {
         activeId = item.id;
         var targetUrl = buildUrl(item.url);
         openDirectLink.href = targetUrl;
 
-        if (item.embed) {
-          frameEl.src = targetUrl;
-          viewerHeader.classList.remove('hidden');
-          currentTitleEl.textContent = item.title;
-        } else {
-          window.open(targetUrl, '_blank', 'noopener');
-        }
+        // เปิดหน้า/แท็บใหม่แยกอิสระทันทีเมื่อกดปุ่ม
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
 
         renderCards();
         renderCompactNav();
